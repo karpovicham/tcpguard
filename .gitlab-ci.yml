@@ -1,0 +1,22 @@
+image: golang:1.26-bookworm
+
+stages: [verify, package]
+
+verify:
+  stage: verify
+  script:
+    - make test
+    - go tool cover -func=coverage.out
+    - make demo
+  coverage: '/total:.*\s(\d+\.\d+)%/'
+  artifacts:
+    paths: [coverage.out]
+    expire_in: 1 week
+
+build:
+  stage: package
+  script:
+    - make build
+  artifacts:
+    paths: [bin/]
+    expire_in: 1 week
