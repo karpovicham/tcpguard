@@ -22,4 +22,4 @@ TCPGuard’s optional logs omit payloads, credentials, panic values and applicat
 
 ## Report a problem
 
-Use a confidential GitLab issue if available. Include the affected version, what happened and how to reproduce it using test data. Keep live credentials and private keys out of the report.
+Use [GitHub private vulnerability reporting](https://github.com/karpovicham/tcpguard/security/advisories/new) if enabled. Otherwise, open an issue asking for a private contact without disclosing the vulnerability. Include the affected version, what happened and how to reproduce it using test data. Keep live credentials and private keys out of the report.

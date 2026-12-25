@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: tools/go.sum
+
+      - name: Lint
+        run: make lint
+
+      - name: Check formatting, vet and run race tests
+        run: make test
+
+      - name: Report coverage
+        run: go tool cover -func=coverage.out
+
+      - name: Run demo
+        run: make demo
+
+      - name: Fuzz frame decoder
+        run: make fuzz
+
+      - name: Build client and server
+        run: make build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.out
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tcpguard-linux-amd64
+          path: |
+            bin/client
+            bin/server
+          if-no-files-found: error
+          retention-days: 7

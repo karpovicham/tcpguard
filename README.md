@@ -1,17 +1,21 @@
 # TCPGuard
 
-TCPGuard is a Go library and working example of a secure request–reply protocol over TCP. It’s designed for systems where you control both ends of a persistent connection, such as monitoring agents reporting to a central collector.
+[![CI](https://github.com/karpovicham/tcpguard/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/karpovicham/tcpguard/actions/workflows/ci.yml)
 
-Register a command with `Server.Handle` and call it with `Client.Call`. You write the code that processes the report. TCPGuard handles the connection and delivers the reply using only the Go standard library.
+TCPGuard is a lightweight Go library for building secure TCP clients and servers. It handles mutual authentication, message framing and connection management using only the Go standard library.
 
-## What TCPGuard handles for you
+It’s designed for persistent connections between services you control, such as monitoring agents sending reports to a central collector.
 
-- **Peer identity.** [Mutual TLS 1.3](docs/certificates.md#what-is-mutual-tls-13) encrypts the connection and lets each side verify the other’s certificate.
-- **Message boundaries.** TCPGuard reads [complete JSON messages](docs/protocol.md) even when a TCP read contains half a message or several at once. Request IDs match replies to calls.
-- **Concurrent clients.** Each connection processes requests in order while other clients can make progress independently.
-- **Resource limits.** Cap open connections, distinct peers and messages per certificate. Set separate deadlines for handshakes, reads, handlers and writes.
-- **Optional user login.** Choose which commands require a session. Your application checks credentials and decides what each user may do.
-- **Graceful shutdown.** Stop accepting new connections and let active requests finish before closing their sockets.
+Register a handler with `Server.Handle` and send requests with `Client.Call`.
+
+## Features
+
+- **[Mutual TLS 1.3](docs/certificates.md#what-is-mutual-tls-13)** – encrypted connections with certificate verification on both sides.
+- **[JSON protocol](docs/protocol.md)** – message framing and request–reply matching.
+- **Concurrent clients** – independent connections with ordered request processing.
+- **Configurable limits** – connections, peers, messages per minute and timeouts.
+- **Optional authentication** – connection-bound user sessions and middleware.
+- **Graceful shutdown** – finish active requests before closing connections.
 
 ## Example: monitoring agents
 
