@@ -1,13 +1,25 @@
-# Security model
+# Security
 
-Every caller must present a certificate trusted by the server, including callers of public methods. Use dedicated trust roots. The client verifies the hostname in its dial address. The demo CA and the public alex/password account are for local use only.
+The demo uses a local certificate authority and a public account (`alex` / `password`). Keep both for local testing. TCPGuard has not had an independent security audit.
 
-A certificate authenticates a peer. Application code decides which accounts it may use, how passwords are verified and which operations a user can perform. Register RequireAuth explicitly on protected methods. A login attempt clears any previous user on that connection. Logout, disconnect and expiry end access. There is no cross-connection session store or immediate account revocation mechanism.
+## Who can connect?
 
-Defaults are 100 simultaneous connections, 30 seconds for the handshake and 30 seconds per request including reading, handling and writing. Sessions last 30 minutes. Override MaxConnections, Timeout and SessionTTL on Server. Handlers share process privileges and must honor context deadlines.
+Every client needs a certificate signed by a CA the server trusts, even for `ping`. The client checks the server’s certificate and hostname. Use dedicated trust roots and protect private keys. TCPGuard loads certificates when the server starts or a client dials. It does not check revocation lists.
 
-Each server process allows five login attempts per leaf certificate per one-minute fixed window, including successful attempts. Up to 10,000 certificate entries are tracked. Clients sharing one certificate share a budget. A restart resets the counters. Deployments requiring account-based throttling or shared limits must implement those separately.
+## Who can run a command?
 
-Keep private keys outside source control and build artifacts. Protect the development CA key. Plan certificate renewal and revocation before deployment. The library loads identities at startup and does not check revocation lists. Avoid logging credentials or payloads.
+You decide. Add `tcpguard.RequireAuth` to methods that need a user. Your credential verifier receives the peer certificate so it can check whether that device may use the account. Your handler must still check permission for the requested resource.
 
-Report suspected issues privately to the maintainer through a confidential GitLab issue if available. Do not include live secrets.
+A login attempt that reaches authentication clears the previous session, even if the new credentials fail. Logout, expiry and disconnect also end the session. There is no central session store for revoking access across connections.
+
+[Message limits](docs/configuration.md#server-settings) apply per certificate on one server. Clients sharing a certificate share a limit. A restart resets the counters. Add account-level throttling in your application if you need it.
+
+## What can a client see?
+
+A handler can return a public `tcpguard.Code`. Use fixed values without sensitive details. Ordinary handler errors return `INTERNAL`. A panic in a synchronous handler or verifier clears the session and returns `INTERNAL`. Your application is responsible for goroutines it starts.
+
+TCPGuard’s optional logs omit payloads, credentials, panic values and application error text. Apply the same care to your own logs.
+
+## Report a problem
+
+Use a confidential GitLab issue if available. Include the affected version, what happened and how to reproduce it using test data. Keep live credentials and private keys out of the report.

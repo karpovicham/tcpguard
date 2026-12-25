@@ -1,3 +1,3 @@
-module gitlab.com/karpovicham/tcpguard
+module github.com/karpovicham/tcpguard
 
-go 1.25.0
+go 1.26.0

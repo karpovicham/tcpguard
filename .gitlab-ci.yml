@@ -2,6 +2,11 @@ image: golang:1.26-bookworm
 
 stages: [verify, package]
 
+lint:
+  stage: verify
+  script:
+    - make lint
+
 verify:
   stage: verify
   script:
@@ -13,10 +18,15 @@ verify:
     paths: [coverage.out]
     expire_in: 1 week
 
+fuzz:
+  stage: verify
+  script:
+    - make fuzz
+
 build:
   stage: package
   script:
     - make build
   artifacts:
-    paths: [bin/]
+    paths: [bin/client, bin/server]
     expire_in: 1 week
